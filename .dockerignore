@@ -1,0 +1,33 @@
+# Applies to every Docker build in this repo: build context is always the
+# repository root (see docker/*/Dockerfile), so this file lives here rather
+# than inside backend/.
+.git
+.github
+
+# Author's local context — never needed inside an image.
+.claude
+CLAUDE.md
+CLAUDE.local.md
+docs
+
+# Laravel backend
+backend/.env
+backend/.env.backup
+backend/vendor
+backend/node_modules
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/phpstan
+backend/_ide_helper.php
+backend/_ide_helper_models.php
+backend/.phpstorm.meta.php
+backend/.phpunit.cache
+backend/tests
+
+# Not needed by the backend image build; other build contexts (frontend,
+# queue-allocation-engine) get their own images later.
+frontend/node_modules
+queue-allocation-engine/bin
