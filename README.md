@@ -7,7 +7,7 @@ A pet/portfolio project demonstrating senior-level engineering: DDD, CQRS, multi
 ## Repository structure
 
 ```
-fillmytank/
+fill-my-tank/
 ├── backend/                   # Laravel application (monolith, system core)
 ├── queue-allocation-engine/   # Go microservice for booking conflict resolution
 ├── frontend/                  # Vue/Nuxt application (driver + station dashboard)

@@ -1,0 +1,47 @@
+# Deployed on Dokploy as a "Compose" application (not used locally — the
+# backend itself still runs in a local terminal, see CLAUDE.md). Bundles
+# the Postgres+PostGIS database (built from ./Dockerfile) with pgAdmin,
+# which reaches it over the compose network by service name ("postgres") —
+# no host port needs to be exposed just for admin access. The server isn't
+# auto-provisioned in pgAdmin; add it manually in the UI (Host: postgres,
+# Port: 5432, Maintenance DB/Username: see .env.example's POSTGRES_*).
+#
+# Compose project root = docker/postgres, so the database service's build
+# context climbs back to the repository root to stay consistent with the
+# other Dockerfiles' COPY paths (see docker/postgres/Dockerfile).
+services:
+  postgres:
+    build:
+      context: ../..
+      dockerfile: docker/postgres/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Exposed so the Laravel app running locally (php artisan serve) can
+      # reach this database over the VPS's public/internal address.
+      - "5432:5432"
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      # This is an internal admin tool behind Dokploy/Traefik, not a
+      # multi-user public instance.
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+
+volumes:
+  postgres_data:
+  pgadmin_data:
